@@ -630,6 +630,35 @@
   outline-offset: 3px;
 }
 
+.auth-mode-toggle {
+  background: none;
+  border: 0;
+  color: #a94730;
+  cursor: pointer;
+  display: block;
+  font: inherit;
+  font-size: 0.86rem;
+  margin: 1.25rem auto 0;
+  padding: 0.25rem;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.auth-mode-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.auth-mode-toggle:focus-visible {
+  border-radius: 4px;
+  outline: 3px solid #d65e3e;
+  outline-offset: 2px;
+}
+
+.registration-success {
+  margin: 0 0 1rem;
+}
+
 .dashboard-shell {
   max-width: 1440px;
 }

@@ -5,17 +5,36 @@ const SESSION_USER_KEY = 'session_user'
 
 let sessionToken: string | null = null
 
+const USER_ACCESS = 'user'
+
 export type LoginCredentials = {
   identifier: string
   password: string
   rememberMe: boolean
 }
 
+export type RegisterDetails = {
+  username: string
+  email: string
+  password: string
+}
+
+export type RegisteredUser = {
+  userId: string
+  username: string
+  email: string
+  access: string
+}
+
 function getLoginUrl() {
   return import.meta.env.DEV ? '/api/login' : 'https://api.simplycms.my.id/login'
 }
 
-function isEmail(value: string) {
+function getRegisterUrl() {
+  return import.meta.env.DEV ? '/api/user' : 'https://api.simplycms.my.id/user'
+}
+
+export function isEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
 }
 
@@ -72,6 +91,50 @@ export async function login(credentials: LoginCredentials): Promise<string> {
   }
 
   return token
+}
+
+function getRegistrationErrorMessage(status: number) {
+  if (status === 400 || status === 409 || status === 422) {
+    return 'We could not create an account with those details. The username or email may already be taken.'
+  }
+
+  return `The registration request failed (${status}).`
+}
+
+export async function register(details: RegisterDetails): Promise<RegisteredUser> {
+  const response = await fetch(getRegisterUrl(), {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    // The API requires an access level and rejects unknown properties, so the
+    // registration endpoint is called with the lowest-privilege role.
+    body: JSON.stringify({
+      username: details.username,
+      email: details.email,
+      password: details.password,
+      access: USER_ACCESS,
+    }),
+  })
+
+  if (!response.ok) {
+    throw new Error(getRegistrationErrorMessage(response.status))
+  }
+
+  const data: unknown = await response.json().catch(() => null)
+
+  if (!data || typeof data !== 'object') {
+    throw new Error('The registration API returned an unexpected response.')
+  }
+
+  const user = data as Record<string, unknown>
+
+  return {
+    userId: String(user.user_id ?? ''),
+    username: String(user.username ?? details.username),
+    email: String(user.email ?? details.email),
+    access: String(user.access ?? USER_ACCESS),
+  }
 }
 
 export function getStoredToken() {
