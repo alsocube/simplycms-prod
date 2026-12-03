@@ -46,25 +46,41 @@ type R2Metrics = {
   }
 }
 
-function isDashboardPostArray(value: unknown): value is DashboardPost[] {
-  return (
-    Array.isArray(value) &&
-    value.every(
-      (post) =>
-        typeof post === 'object' &&
-        post !== null &&
-        'user_id' in post &&
-        typeof post.user_id === 'string' &&
-        'display_name' in post &&
-        typeof post.display_name === 'string' &&
-        'created_at' in post &&
-        typeof post.created_at === 'string',
-    )
-  )
-}
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
+}
+
+function normalizeId(value: unknown): string | null {
+  if (typeof value === 'string') return value
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value)
+  return null
+}
+
+function parseDashboardPostArray(value: unknown): DashboardPost[] | null {
+  if (!Array.isArray(value)) return null
+
+  const posts: DashboardPost[] = []
+
+  for (const item of value) {
+    if (!isRecord(item)) return null
+
+    const userId = normalizeId(item.user_id)
+    if (
+      userId === null
+      || typeof item.display_name !== 'string'
+      || typeof item.created_at !== 'string'
+    ) {
+      return null
+    }
+
+    posts.push({
+      user_id: userId,
+      display_name: item.display_name,
+      created_at: item.created_at,
+    })
+  }
+
+  return posts
 }
 
 function isNumberRecord(value: unknown): value is Record<string, number> {
@@ -148,7 +164,8 @@ async function fetchDashboardData(signal: AbortSignal): Promise<DashboardData> {
     r2Response.json() as Promise<unknown>,
   ])
 
-  if (!isDashboardPostArray(postsPayload)) {
+  const posts = parseDashboardPostArray(postsPayload)
+  if (posts === null) {
     throw new Error('The posts API returned data in an unexpected format.')
   }
 
@@ -157,14 +174,14 @@ async function fetchDashboardData(signal: AbortSignal): Promise<DashboardData> {
   }
 
   const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000
-  const recentPosts = postsPayload.filter(
+  const recentPosts = posts.filter(
     (post) => new Date(post.created_at).getTime() >= weekAgo,
   ).length
-  const users = new Set(postsPayload.map((post) => post.user_id)).size
+  const users = new Set(posts.map((post) => post.user_id)).size
 
   return {
     website: {
-      posts: postsPayload.length,
+      posts: posts.length,
       users,
       activity: `${recentPosts} new ${recentPosts === 1 ? 'post' : 'posts'} this week`,
     },

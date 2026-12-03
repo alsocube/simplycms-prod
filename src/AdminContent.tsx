@@ -48,19 +48,51 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
-function isPostArray(value: unknown): value is Post[] {
-  return Array.isArray(value) && value.every((item) => {
-    if (!isRecord(item)) return false
-    return typeof item.post_id === 'string'
-      && typeof item.user_id === 'string'
-      && typeof item.display_name === 'string'
-      && typeof item.title === 'string'
-      && (typeof item.contents === 'string' || item.contents === null)
-      && typeof item.created_at === 'string'
-      && typeof item.file_path === 'string'
-      && typeof item.updated_at === 'string'
-      && typeof item.file_name === 'string'
-  })
+function normalizeId(value: unknown): string | null {
+  if (typeof value === 'string') return value
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value)
+  return null
+}
+
+function parsePostArray(value: unknown): Post[] | null {
+  if (!Array.isArray(value)) return null
+
+  const posts: Post[] = []
+
+  for (const item of value) {
+    if (!isRecord(item)) return null
+
+    const postId = normalizeId(item.post_id)
+    const userId = normalizeId(item.user_id)
+
+    if (
+      postId === null
+      || userId === null
+      || typeof item.display_name !== 'string'
+      || typeof item.title !== 'string'
+      || (typeof item.contents !== 'string' && item.contents !== null)
+      || typeof item.created_at !== 'string'
+      || typeof item.file_path !== 'string'
+      || typeof item.updated_at !== 'string'
+      || typeof item.file_name !== 'string'
+    ) {
+      return null
+    }
+
+    posts.push({
+      post_id: postId,
+      user_id: userId,
+      display_name: item.display_name,
+      title: item.title,
+      contents: item.contents,
+      created_at: item.created_at,
+      file_path: item.file_path,
+      updated_at: item.updated_at,
+      file_name: item.file_name,
+    })
+  }
+
+  return posts
 }
 
 function isR2Metrics(value: unknown): value is R2Metrics {
@@ -142,12 +174,13 @@ function AdminContent({ onNavigate, currentUser }: AdminContentProps) {
 
       const postsPayload: unknown = await postsResponse.json()
       const r2Payload: unknown = await r2Response.json()
-      if (!isPostArray(postsPayload)) throw new Error('The posts API returned unexpected data.')
+      const posts = parsePostArray(postsPayload)
+      if (posts === null) throw new Error('The posts API returned unexpected data.')
       if (!isRecord(r2Payload) || r2Payload.success !== true || !isR2Metrics(r2Payload.result)) {
         throw new Error('The R2 metrics API returned unexpected data.')
       }
 
-      setPosts([...postsPayload].sort(
+      setPosts([...posts].sort(
         (a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime(),
       ))
       setMedia(r2Payload.result)
