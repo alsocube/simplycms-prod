@@ -7,7 +7,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'https://api.simplycms.my.id',
+        target: 'https://simplycms-golang-api-7dc47.containers.snapdeploy.app',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ''),
       },

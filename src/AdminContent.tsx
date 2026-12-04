@@ -35,13 +35,13 @@ type R2Metrics = {
 type Tab = 'users' | 'posts' | 'media'
 
 function getPostsUrl() {
-  return import.meta.env.DEV ? '/api/posts' : 'https://api.simplycms.my.id/posts'
+  return import.meta.env.DEV ? '/api/posts/' : 'https://simplycms-golang-api-7dc47.containers.snapdeploy.app/posts/'
 }
 
 function getR2MetricsUrl() {
   return import.meta.env.DEV
     ? '/api/r2/metrics'
-    : 'https://api.simplycms.my.id/r2/metrics'
+    : 'https://simplycms-golang-api-7dc47.containers.snapdeploy.app/r2/metrics'
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -55,6 +55,7 @@ function normalizeId(value: unknown): string | null {
 }
 
 function parsePostArray(value: unknown): Post[] | null {
+  if (isRecord(value)) value = value.posts
   if (!Array.isArray(value)) return null
 
   const posts: Post[] = []

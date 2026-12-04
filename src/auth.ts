@@ -27,11 +27,11 @@ export type RegisteredUser = {
 }
 
 function getLoginUrl() {
-  return import.meta.env.DEV ? '/api/login' : 'https://api.simplycms.my.id/login'
+  return import.meta.env.DEV ? '/api/login' : 'https://simplycms-golang-api-7dc47.containers.snapdeploy.app/login'
 }
 
 function getRegisterUrl() {
-  return import.meta.env.DEV ? '/api/user' : 'https://api.simplycms.my.id/user'
+  return import.meta.env.DEV ? '/api/user' : 'https://simplycms-golang-api-7dc47.containers.snapdeploy.app/user'
 }
 
 export function isEmail(value: string) {

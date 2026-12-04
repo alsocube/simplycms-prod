@@ -36,6 +36,10 @@ function normalizeId(value: unknown): string | null {
 }
 
 function parsePostArray(value: unknown): Post[] | null {
+  if (isRecord(value)) {
+    value = value.posts
+  }
+
   if (!Array.isArray(value)) {
     return null
   }
@@ -82,8 +86,8 @@ function parsePostArray(value: unknown): Post[] | null {
 
 function getPostsUrl() {
   return import.meta.env.DEV
-    ? '/api/posts'
-    : 'https://api.simplycms.my.id/posts'
+    ? '/api/posts/'
+    : 'https://simplycms-golang-api-7dc47.containers.snapdeploy.app/posts/'
 }
 
 function getUploadErrorMessage(status: number) {
