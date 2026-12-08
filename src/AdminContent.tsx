@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { getStoredToken } from './auth'
-import { getPostsUrl, getR2MetricsUrl } from './api'
+import { getAuthHeaders } from './auth'
+import { getPostsUrl, getR2MetricsUrl, getR2PublicBaseUrl } from './api'
 
 type AdminContentProps = {
   onNavigate: (path: string) => void
@@ -117,15 +117,6 @@ function formatDate(value: string) {
     month: 'short',
     year: 'numeric',
   })
-}
-
-function getAuthHeaders() {
-  const token = getStoredToken()
-  const headers: Record<string, string> = {}
-  if (token) {
-    headers.Authorization = `Bearer ${token}`
-  }
-  return headers
 }
 
 function getUpdateError(status: number) {
@@ -371,12 +362,12 @@ function AdminContent({ onNavigate, currentUser }: AdminContentProps) {
                   <div><p className="eyebrow">Cloudflare R2</p><h2>Largest saved media</h2></div>
                   <span className="panel-period">{formatBytes(media?.payloadSize ?? 0)} total</span>
                 </div>
-                <p className="admin-data-note">The API exposes R2 metrics and largest objects, not a complete saved-media listing endpoint.</p>
+                <p className="admin-data-note">Showing the {media?.topLargestObjects.length ?? 0} largest objects in the bucket. Use search to filter them.</p>
                 <div className="admin-media-grid">
                   {filteredMedia.map((item) => (
                     <article className="admin-media-card" key={item.key}>
                       {/\.(png|jpe?g|gif|webp|avif)$/i.test(item.key) && (
-                        <img src={item.key.startsWith('http') ? item.key : `https://cdn.simplycms.my.id/${item.key.replace(/^\/+/, '')}`} alt="" loading="lazy" />
+                        <img src={item.key.startsWith('http') ? item.key : `${getR2PublicBaseUrl().replace(/\/+$/, '')}/${item.key.replace(/^\/+/, '')}`} alt="" loading="lazy" />
                       )}
                       <strong title={item.key}>{item.key.split('/').pop()}</strong>
                       <span>{formatBytes(item.size)} · {formatDate(item.lastModified ?? '')}</span>

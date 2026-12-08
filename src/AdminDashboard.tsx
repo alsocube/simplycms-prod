@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
+import { getAuthHeaders } from './auth'
 import { getPostsUrl, getR2MetricsUrl } from './api'
 
 type DashboardData = {
@@ -138,13 +139,22 @@ function isR2Response(value: unknown): value is { success: boolean; result: R2Me
 }
 
 async function fetchDashboardData(signal: AbortSignal): Promise<DashboardData> {
+  const authHeaders = getAuthHeaders()
   const [postsResponse, r2Response] = await Promise.all([
     fetch(getPostsUrl(), { signal }),
-    fetch(getR2MetricsUrl(), { signal }),
+    fetch(getR2MetricsUrl(), { signal, headers: authHeaders }),
   ])
 
   if (!postsResponse.ok) {
     throw new Error(`The posts request failed (${postsResponse.status}).`)
+  }
+
+  if (r2Response.status === 403) {
+    throw new Error('You need admin access to view R2 storage metrics.')
+  }
+
+  if (r2Response.status === 401) {
+    throw new Error('Your session has expired. Log in again to view R2 storage metrics.')
   }
 
   if (!r2Response.ok) {
