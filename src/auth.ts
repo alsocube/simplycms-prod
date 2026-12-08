@@ -139,6 +139,15 @@ export function getStoredToken() {
   )
 }
 
+export function getAuthHeaders() {
+  const token = getStoredToken()
+  const headers: Record<string, string> = {}
+  if (token) {
+    headers.Authorization = `Bearer ${token}`
+  }
+  return headers
+}
+
 export function getStoredUser() {
   return (
     localStorage.getItem(REMEMBER_USER_KEY) ??
