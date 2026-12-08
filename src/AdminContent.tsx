@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { getStoredToken } from './auth'
+import { getPostsUrl, getR2MetricsUrl } from './api'
 
 type AdminContentProps = {
   onNavigate: (path: string) => void
@@ -33,16 +34,6 @@ type R2Metrics = {
 }
 
 type Tab = 'users' | 'posts' | 'media'
-
-function getPostsUrl() {
-  return import.meta.env.DEV ? '/api/posts/' : 'https://simplycms-golang-api-7dc47.containers.snapdeploy.app/posts/'
-}
-
-function getR2MetricsUrl() {
-  return import.meta.env.DEV
-    ? '/api/r2/metrics'
-    : 'https://simplycms-golang-api-7dc47.containers.snapdeploy.app/r2/metrics'
-}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null

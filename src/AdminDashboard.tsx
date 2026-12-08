@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
+import { getPostsUrl, getR2MetricsUrl } from './api'
 
 type DashboardData = {
   website: {
@@ -134,16 +135,6 @@ function isR2Metrics(value: unknown): value is R2Metrics {
 
 function isR2Response(value: unknown): value is { success: boolean; result: R2Metrics } {
   return isRecord(value) && value.success === true && isR2Metrics(value.result)
-}
-
-function getPostsUrl() {
-  return import.meta.env.DEV ? '/api/posts/' : 'https://simplycms-golang-api-7dc47.containers.snapdeploy.app/posts/'
-}
-
-function getR2MetricsUrl() {
-  return import.meta.env.DEV
-    ? '/api/r2/metrics'
-    : 'https://simplycms-golang-api-7dc47.containers.snapdeploy.app/r2/metrics'
 }
 
 async function fetchDashboardData(signal: AbortSignal): Promise<DashboardData> {

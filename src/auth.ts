@@ -1,3 +1,5 @@
+import { getLoginUrl, getRegisterUrl } from './api'
+
 const REMEMBER_TOKEN_KEY = 'remember_token'
 const SESSION_TOKEN_KEY = 'session_token'
 const REMEMBER_USER_KEY = 'remember_user'
@@ -24,14 +26,6 @@ export type RegisteredUser = {
   username: string
   email: string
   access: string
-}
-
-function getLoginUrl() {
-  return import.meta.env.DEV ? '/api/login' : 'https://simplycms-golang-api-7dc47.containers.snapdeploy.app/login'
-}
-
-function getRegisterUrl() {
-  return import.meta.env.DEV ? '/api/user' : 'https://simplycms-golang-api-7dc47.containers.snapdeploy.app/user'
 }
 
 export function isEmail(value: string) {

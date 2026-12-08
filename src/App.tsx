@@ -4,6 +4,7 @@ import AdminDashboard from './AdminDashboard'
 import AdminContent from './AdminContent'
 import LoginPage from './LoginPage'
 import { getStoredToken, getStoredUser } from './auth'
+import { getPostsUrl } from './api'
 
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024
 
@@ -82,12 +83,6 @@ function parsePostArray(value: unknown): Post[] | null {
   }
 
   return posts
-}
-
-function getPostsUrl() {
-  return import.meta.env.DEV
-    ? '/api/posts/'
-    : 'https://simplycms-golang-api-7dc47.containers.snapdeploy.app/posts/'
 }
 
 function getUploadErrorMessage(status: number) {
