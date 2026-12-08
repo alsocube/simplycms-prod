@@ -10,6 +10,10 @@ export function getR2MetricsUrl() {
   return apiBase
 }
 
+export function getR2PublicBaseUrl() {
+  return import.meta.env.VITE_R2_PUBLIC_BASE_URL ?? 'https://cdn.simplycms.my.id'
+}
+
 export function getLoginUrl() {
   const apiBase = import.meta.env.VITE_API_BASE_URL
     ?? (import.meta.env.DEV ? '/api/login' : 'https://simplycms-golang-api-7dc47.containers.snapdeploy.app/login')
