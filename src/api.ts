@@ -1,6 +1,6 @@
 export function getPostsUrl() {
   const apiBase = import.meta.env.VITE_API_BASE_URL
-    ?? (import.meta.env.DEV ? '/api/posts/' : 'https://simplycms-golang-api-7dc47.containers.snapdeploy.app/posts/')
+    ?? (import.meta.env.DEV ? '/api/posts/' : 'https://simplycms-golang-api-7dc47.containers.snapdeploy.app/posts')
   return apiBase
 }
 
