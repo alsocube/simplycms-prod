@@ -1,12 +1,12 @@
 export function getPostsUrl() {
   const apiBase = import.meta.env.VITE_API_BASE_URL
-    ?? (import.meta.env.DEV ? '/api/posts/' : 'https://simplycms-golang-api-7dc47.containers.snapdeploy.app/posts')
+    ?? (import.meta.env.DEV ? '/api/posts/' : 'https://api.simplycms.my.id/posts')
   return apiBase
 }
 
 export function getR2MetricsUrl() {
   const apiBase = import.meta.env.VITE_API_BASE_URL
-    ?? (import.meta.env.DEV ? '/api/r2/metrics' : 'https://simplycms-golang-api-7dc47.containers.snapdeploy.app/r2/metrics')
+    ?? (import.meta.env.DEV ? '/api/r2/metrics' : 'https://api.simplycms.my.id/r2/metrics')
   return apiBase
 }
 
@@ -16,12 +16,12 @@ export function getR2PublicBaseUrl() {
 
 export function getLoginUrl() {
   const apiBase = import.meta.env.VITE_API_BASE_URL
-    ?? (import.meta.env.DEV ? '/api/login' : 'https://simplycms-golang-api-7dc47.containers.snapdeploy.app/login')
+    ?? (import.meta.env.DEV ? '/api/login' : 'https://api.simplycms.my.id/login')
   return apiBase
 }
 
 export function getRegisterUrl() {
   const apiBase = import.meta.env.VITE_API_BASE_URL
-    ?? (import.meta.env.DEV ? '/api/user' : 'https://simplycms-golang-api-7dc47.containers.snapdeploy.app/user')
+    ?? (import.meta.env.DEV ? '/api/user' : 'https://api.simplycms.my.id/user')
   return apiBase
 }
